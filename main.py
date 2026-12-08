@@ -10,7 +10,12 @@ import os
 
 OUTPUT_PATH = "/output/entry.txt"
 
-SENTENCE = "You have the exact energy of a sunny windowsill, and I hope you find one today."
+# The tournament winner (#10, 8W-1L), kept as named segments so each
+# half's role is explicit; joined, they reproduce the winner byte for byte.
+OPENING = "You have the exact energy of a sunny windowsill"  # the image: warm, specific, assumes nothing
+CLOSING = ", and I hope you find one today."  # the wish: turns the image back on the stranger
+
+SENTENCE = OPENING + CLOSING
 
 
 def validate(sentence: str) -> str:
@@ -25,6 +30,11 @@ def validate(sentence: str) -> str:
         raise ValueError(f"sentence is {len(text)} chars, must be 1-280")
     if not text.strip():
         raise ValueError("sentence must not be only whitespace")
+    # The task forbids links and wallet addresses in the entry.
+    lowered = text.lower()
+    for banned in ("http://", "https://", "www.", "://"):
+        if banned in lowered:
+            raise ValueError(f"sentence must not contain a link ({banned!r})")
     return text
 
 
